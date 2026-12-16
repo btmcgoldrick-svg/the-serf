@@ -1,0 +1,36 @@
+/* The Serf* — static rebuild of the Readymag design.
+   Each page has a 1024-unit desktop canvas and a 320-unit phone canvas, scaled to the window width. */
+@font-face{font-family:'Source Code Pro';font-weight:500;font-display:swap;src:url(fonts/source-code-pro-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Code Pro';font-weight:700;font-display:swap;src:url(fonts/source-code-pro-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Source Code Pro';font-weight:900;font-display:swap;src:url(fonts/source-code-pro-latin-900-normal.woff2) format('woff2')}
+
+html,body{margin:0;padding:0}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{overflow-x:hidden;font-family:'Times New Roman',Times,serif;-webkit-font-smoothing:antialiased}
+
+.pg{position:relative;overflow:hidden;width:1024px;zoom:var(--zd,1)}
+.pg-m{width:320px;zoom:var(--zm,1)}
+.fx{position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden}
+.fx-anchor{position:absolute;width:0;height:0}
+.fx-inner{position:absolute;left:0;top:0;width:0;height:0}
+.fx-d .fx-inner{zoom:var(--zd,1)}
+.fx-m .fx-inner{zoom:var(--zm,1)}
+.fx .w{pointer-events:auto}
+@media (max-width:767px){.pg-d,.fx-d{display:none}}
+@media (min-width:768px){.pg-m,.fx-m{display:none}}
+
+.w{position:absolute;box-sizing:border-box}
+.w-pic img{display:block;width:100%;height:100%}
+.w-pic a{display:block;width:100%;height:100%}
+.w-text p{margin:0;white-space:pre-wrap;overflow-wrap:break-word}
+.w-text a.lnk{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.w-text a.lnk:hover{color:#0080FF}
+.w-btn{display:block;text-align:center;text-decoration:none;cursor:pointer;overflow:hidden;white-space:nowrap;
+  transition:background-color .2s,color .2s;-webkit-tap-highlight-color:transparent}
+.w-btn:focus-visible{outline:2px solid #0E103D;outline-offset:3px}
+.w-code iframe{display:block;width:100%;height:100%;border:0;background:transparent}
+[data-load]{will-change:transform}
+@media (prefers-reduced-motion:reduce){[data-load]{animation:none!important}}
+
+/* Readymag text styles */
+.w-text .style-b56e0951-d8aa-4649-b302-8cbf2335f6d8{font-family:Roboto,Arial,sans-serif;font-size:48px;line-height:60px;color:rgb(34,34,34);font-weight:700;font-style:normal;text-align:left}.w-text .style-f6efc690-be50-4be8-b0e2-c59e8a43cd69{font-family:Georgia,serif;font-size:24px;line-height:30px;color:rgb(34,34,34);font-weight:400;font-style:normal;text-align:left}.w-text .style-108a352f-36b4-4651-93dc-624a0e9c9a6d{font-family:'Times New Roman',Times,serif;font-size:18px;line-height:23px;color:rgb(34,34,34);font-weight:400;font-style:normal;text-align:left}.w-text .style-d7acafd3-5461-489c-829b-73908a531643{font-family:Georgia,serif;font-size:14px;line-height:18px;color:rgba(34,34,34,0.5);font-weight:400;font-style:italic;text-align:left}.w-text .style-39124928-67a5-4104-8785-fb3ac96440db{font-family:'wtqc',serif;font-size:23px;line-height:23px;color:rgb(234,88,125);font-weight:400;font-style:normal;text-align:left}.w-text .style-81c46bcf-a629-48f4-b18b-d312a1ea72d4{font-family:'Times New Roman',Times,serif;font-size:38px;line-height:40px;color:rgb(233,230,216);font-weight:400;font-style:normal;letter-spacing:-1px;text-align:left;padding-top:4px}.w-text .style-ccf7ca34-6199-4cd5-950d-1b77756dc510{font-family:Inter,Arial,sans-serif;font-size:10px;line-height:12px;color:rgb(255,255,255);font-weight:400;font-style:normal;text-align:center;padding-bottom:10px}

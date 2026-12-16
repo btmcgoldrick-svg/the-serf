@@ -1,0 +1,76 @@
+(function () {
+  var root = document.documentElement;
+  var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var zd = 1, zm = 1;
+
+  /* Like Readymag's scalable viewer: each canvas fills the window width */
+  function zoom() {
+    var w = root.clientWidth || innerWidth;
+    zd = Math.min(w / 1024, 3.5); zm = w / 320;
+    root.style.setProperty('--zd', zd);
+    root.style.setProperty('--zm', zm);
+    tick();
+  }
+
+  var EASE = {
+    'linear': function (t) { return t; },
+    'ease-in': function (t) { return t * t; },
+    'ease-out': function (t) { return 1 - (1 - t) * (1 - t); },
+    'ease-both': function (t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+  };
+  var CSS_EASE = { 'ease-out': 'ease-out', 'ease-in': 'ease-in', 'ease-both': 'ease-in-out', 'linear': 'linear' };
+
+  function isPhone(el) { return !!el.closest('.pg-m, .fx-m'); }
+
+  /* Load animations (e.g. the slowly swinging flowers) */
+  document.querySelectorAll('[data-load]').forEach(function (el) {
+    if (reduce) return;
+    var list; try { list = JSON.parse(el.getAttribute('data-load')); } catch (e) { return; }
+    list.forEach(function (s) {
+      var from = {}, to = {};
+      if (s.use_rotate) { from.rotate = (s.from_rotate || 0) + 'deg'; to.rotate = (s.rotate || 0) + 'deg'; }
+      if (s.use_opacity) { from.opacity = (s.from_opacity || 0) / 100; to.opacity = (s.opacity == null ? 100 : s.opacity) / 100; }
+      if (s.use_scale) { from.scale = String((s.from_scale || 100) / 100); to.scale = String((s.scale || 100) / 100); }
+      if (s.use_move) { from.translate = '0px 0px'; to.translate = (s.dx || 0) + 'px ' + (s.dy || 0) + 'px'; }
+      var loop = s.loop === 'swing' || s.loop === 'repeat';
+      el.animate([from, to], {
+        duration: (s.duration || 0.5) * 1000, delay: (s.delay || 0) * 1000,
+        easing: CSS_EASE[s.acceleration] || 'ease', fill: 'both',
+        iterations: loop ? Infinity : 1, direction: s.loop === 'swing' ? 'alternate' : 'normal'
+      });
+    });
+  });
+
+  /* Scroll animations: progress follows the page scroll (the Behind the Scenes gallery and colour fades) */
+  var scrollers = [];
+  document.querySelectorAll('[data-scroll]').forEach(function (el) {
+    var list; try { list = JSON.parse(el.getAttribute('data-scroll')); } catch (e) { return; }
+    scrollers.push({ el: el, list: list, phone: isPhone(el) });
+  });
+  function tick() {
+    scrollers.forEach(function (o) {
+      var z = o.phone ? zm : zd;
+      var vh = innerHeight / z, sy = (window.scrollY || 0) / z;
+      var tx = 0, ty = 0, op = null;
+      o.list.forEach(function (s) {
+        var line = s.start_point === 'top' ? 0 : s.start_point === 'center' ? vh / 2 : vh;
+        var start = (s.fixed ? 0 : Math.max(0, s.y - line)) + (s.start_offset || 0);
+        var speed = s.speed || 1;
+        var dist = s.use_move ? Math.max(Math.abs(s.dx || 0), Math.abs(s.dy || 0)) / speed : 200 / speed;
+        var p = Math.min(1, Math.max(0, (sy - start) / (dist || 1)));
+        if (reduce) p = p > 0 ? 1 : 0;
+        var e = (EASE[s.acceleration] || EASE.linear)(p);
+        if (s.use_move) { tx += (s.dx || 0) * e; ty += (s.dy || 0) * e; }
+        if (s.use_opacity) {
+          var a = (s.from_opacity == null ? 100 : s.from_opacity), b = (s.opacity == null ? 100 : s.opacity);
+          op = (a + (b - a) * p) / 100;
+        }
+      });
+      o.el.style.translate = tx || ty ? tx + 'px ' + ty + 'px' : '';
+      if (op !== null) o.el.style.opacity = op;
+    });
+  }
+  zoom();
+  addEventListener('resize', zoom);
+  addEventListener('scroll', tick, { passive: true });
+})();

@@ -2,6 +2,7 @@
   var root = document.documentElement;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zd = 1, zm = 1;
+  var FRAME_W = 823.2, FRAME_H = 924;
 
   /* Scale each canvas to the window, more modestly than Readymag did (desktop by the smaller of width
      and height, phone capped), and hand the spare width to the layout as --sxd / --sxm */
@@ -13,6 +14,11 @@
     root.style.setProperty('--zm', zm);
     root.style.setProperty('--sxd', Math.max(0, w / zd - 1024) + 'px');
     root.style.setProperty('--sxm', Math.max(0, w / zm - 320) + 'px');
+    /* Issue 1's framed viewer: desktop shrinks to fit the window height, phone spans the width */
+    var vhd = h / zd;
+    root.style.setProperty('--vhd', vhd);
+    root.style.setProperty('--fsd', Math.min(1, Math.max(0.45, (vhd - 250) / FRAME_H)));
+    root.style.setProperty('--fsm', (w / zm - 12) / FRAME_W);
     tick();
   }
 

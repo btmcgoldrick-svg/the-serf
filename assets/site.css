@@ -20,6 +20,8 @@ body{overflow-x:hidden;font-family:'Times New Roman',Times,serif;-webkit-font-sm
 @media (min-width:768px){.pg-m,.fx-m{display:none}}
 
 .w{position:absolute;box-sizing:border-box}
+.grp{position:absolute;pointer-events:none}
+.grp .w{pointer-events:auto}
 .w-pic img{display:block;width:100%;height:100%}
 .w-pic a{display:block;width:100%;height:100%}
 .w-text p{margin:0;white-space:pre-wrap;overflow-wrap:break-word}

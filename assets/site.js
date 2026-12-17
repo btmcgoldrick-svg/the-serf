@@ -3,12 +3,16 @@
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zd = 1, zm = 1;
 
-  /* Like Readymag's scalable viewer: each canvas fills the window width */
+  /* Scale each canvas to the window, more modestly than Readymag did (desktop by the smaller of width
+     and height, phone capped), and hand the spare width to the layout as --sxd / --sxm */
   function zoom() {
-    var w = root.clientWidth || innerWidth;
-    zd = Math.min(w / 1024, 3.5); zm = w / 320;
+    var w = root.clientWidth || innerWidth, h = innerHeight;
+    zd = Math.min(w / 1024, Math.max(0.62, Math.min(w / 1240, h / 1080, 1.1)));
+    zm = Math.min(w / 320, 1.12);
     root.style.setProperty('--zd', zd);
     root.style.setProperty('--zm', zm);
+    root.style.setProperty('--sxd', Math.max(0, w / zd - 1024) + 'px');
+    root.style.setProperty('--sxm', Math.max(0, w / zm - 320) + 'px');
     tick();
   }
 

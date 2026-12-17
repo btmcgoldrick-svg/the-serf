@@ -8,8 +8,8 @@ html,body{margin:0;padding:0}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overflow-x:hidden;font-family:'Times New Roman',Times,serif;-webkit-font-smoothing:antialiased}
 
-.pg{position:relative;overflow:hidden;width:1024px;zoom:var(--zd,1)}
-.pg-m{width:320px;zoom:var(--zm,1)}
+.pg{position:relative;overflow:hidden;width:calc(1024px + var(--sxd,0px));zoom:var(--zd,1)}
+.pg-m{width:calc(320px + var(--sxm,0px));zoom:var(--zm,1)}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:400;overflow:hidden}
 .fx-anchor{position:absolute;width:0;height:0}
 .fx-inner{position:absolute;left:0;top:0;width:0;height:0}

@@ -2,7 +2,7 @@
   var root = document.documentElement;
   var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var zd = 1, zm = 1;
-  var FRAME_W = 823.2, FRAME_H = 924;
+  var FRAME_W = 824.0, FRAME_H = 924;
 
   /* Scale each canvas to the window, more modestly than Readymag did (desktop by the smaller of width
      and height, phone capped), and hand the spare width to the layout as --sxd / --sxm */

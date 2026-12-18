@@ -277,6 +277,17 @@ for _t in ('07ee5a',):
 # anything larger (phone browsers can stretch embedded frames past the size they are given).
 ISSUE_SRC = re.search(r'src="([^"]+)"', _w('issue1', 'e263fb')['code']).group(1)
 
+# Flower labels, phone: the same treatment as desktop (centred in their flower, type sized from it, link
+# circle centred), using each flower's phone position after the moves above.
+for _t, (_fl, _bt, _lines) in LABELS.items():
+    _f = _w('home', _fl)['viewport_phone_portrait']
+    _lp, _bp = _w('home', _t)['viewport_phone_portrait'], _w('home', _bt)['viewport_phone_portrait']
+    _chars = max(len(re.sub('<[^>]+>', '', h)) * r for h, r in _lines)
+    _lp.update(x=_f['x'], y=_f['y'], w=_f['w'], h=_f['h'],
+               _fs=round(min(0.12 * _f['w'], 0.60 * _f['w'] / (_chars * 0.47)), 1))
+    _d = round(0.66 * min(_f['w'], _f['h']))
+    _bp.update(x=_f['x'] + (_f['w'] - _d) / 2, y=_f['y'] + (_f['h'] - _d) / 2, w=_d, h=_d)
+
 
 def esc(s):
     return html.escape(s or '', quote=True)
@@ -594,7 +605,7 @@ def r_label(w, c):
 
 
 def r_text(w, c):
-    if w.get('_label') and not c.phone:
+    if w.get('_label'):
         return r_label(w, c)
     extra = f'height:auto;min-height:{w["h"]}px'
     if w.get('isShadowEnabled') and w.get('shadow'):

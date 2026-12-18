@@ -246,7 +246,17 @@ for _t in PHONE_MAST:
 _pw = _w('home', 'e4c5d6')['viewport_phone_portrait']           # Wilde (phone)
 _foot = _w('home', 'a3123d')['viewport_phone_portrait']
 _pw['x'] = 320 - _pw['w']
-_pw['y'] = round(_foot['y'] + 4 - _pw['w'] * 610 / 409, 1)       # picture is 409 x 610, drawn at full width
+_pw['y'] = round(_foot['y'] - _pw['w'] * 610 / 409, 1)           # picture is 409 x 610, drawn at full width
+_foot['z'] = 345                                                  # the footer lies over the flowers, as on desktop
+# every flower, label and link sits above the footer: the cluster moves up together, keeping its arrangement
+_cluster = [w for w in W['home']['widgets']
+            if w['_id'][-6:] not in PHONE_MAST | {'e4c5d6', 'a3123d', '17cf6a', '39d253'}
+            and not (w.get('viewport_phone_portrait') or {}).get('hidden') and w['type'] != 'background'
+            and (w.get('viewport_phone_portrait') or {}).get('h')]
+_lift = max(w['viewport_phone_portrait']['y'] + w['viewport_phone_portrait']['h'] for w in _cluster) - _foot['y']
+for w in _cluster:
+    w['viewport_phone_portrait']['y'] -= max(0, _lift)
+_w('home', '17cf6a')['viewport_phone_portrait']['z'] = 346        # inquiries link on the footer
 
 
 def esc(s):

@@ -80,6 +80,20 @@
       if (op !== null) o.el.style.opacity = op;
     });
   }
+  /* Flower menu */
+  var fm = document.querySelector('.fmenu');
+  if (fm) {
+    var tog = fm.querySelector('.fm-tog');
+    var setOpen = function (open) {
+      fm.classList.toggle('open', open);
+      tog.setAttribute('aria-expanded', open ? 'true' : 'false');
+      fm.querySelectorAll('.fm-item').forEach(function (a) { a.tabIndex = open ? 0 : -1; });
+    };
+    tog.addEventListener('click', function () { setOpen(!fm.classList.contains('open')); });
+    addEventListener('keydown', function (e) { if (e.key === 'Escape') setOpen(false); });
+    document.addEventListener('click', function (e) { if (!fm.contains(e.target)) setOpen(false); });
+  }
+
   zoom();
   addEventListener('resize', zoom);
   addEventListener('scroll', tick, { passive: true });

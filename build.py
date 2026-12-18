@@ -258,6 +258,25 @@ for w in _cluster:
     w['viewport_phone_portrait']['y'] -= max(0, _lift)
 _w('home', '17cf6a')['viewport_phone_portrait']['z'] = 346        # inquiries link on the footer
 
+# Behind the Scenes, phone: the same colour sequence as desktop. Readymag hid the pink base layer on the
+# phone, so the page started on off-white (with the off-white "Our Archive" title unreadable on it); the
+# base layer is shown again, covering the phone page, and the page itself is pink underneath too.
+_pink = _w('bts', '58ee66')
+_pink['viewport_phone_portrait'] = dict(_pink.get('viewport_phone_portrait') or {}, hidden=False,
+                                         x=-33, y=-233, w=380, h=2518, z=300)
+_w('bts', 'f3921b')['color'] = 'DA186A'                                  # page background
+
+# Join the Serfdom: the MailerLite form goes straight into the page (no inner frame, which phone browsers
+# size unpredictably), once, centred in the window; smaller on phones so it fits with room to spare.
+SIGNUP_CODE = _w('signup', '07ee5a')['code']
+SIGNUP_W = round(_w('signup', '07ee5a')['w'])
+for _t in ('07ee5a',):
+    _w('signup', _t)['_skip_d'] = _w('signup', _t)['_skip_m'] = True
+
+# Issue 1: the Drive viewer goes straight into a box exactly the size of the frame's opening that clips
+# anything larger (phone browsers can stretch embedded frames past the size they are given).
+ISSUE_SRC = re.search(r'src="([^"]+)"', _w('issue1', 'e263fb')['code']).group(1)
+
 
 def esc(s):
     return html.escape(s or '', quote=True)
@@ -725,9 +744,9 @@ def issue1_frame(widgets, c):
     col = color(frame['styles'][0]['inlineStyles']['values'][3])
     v = make_image('file://' + FRAME_PNG)
     out = [f'<img class="w ascii-frame" alt="" aria-hidden="true" src="{c.asset("img/" + v[-1][1])}" decoding="async" '
-           f'style="left:calc({fl});top:calc({ft});width:{FRAME_W:.1f}px;height:{FRAME_H:.1f}px;z-index:301;transform:scale({fs})">']
-    v = merged(_w('issue1', 'e263fb'), c.phone)
-    out.append(RENDER['iframe'](dict(v, _geo=f'left:calc({ol});top:calc({ot});width:calc({ow});height:calc({oh})'), c))
+           f'style="left:calc({fl});top:calc({ft});width:calc({FRAME_W:.1f}px * {fs});height:calc({FRAME_H:.1f}px * {fs});z-index:301">']
+    out.append(f'<div class="w pdf-box" style="left:calc({ol});top:calc({ot});width:calc({ow});height:calc({oh});z-index:302">'
+               f'<iframe src="{ISSUE_SRC}" title="Issue 1: Noblest Form of Affection" allow="autoplay" loading="lazy"></iframe></div>')
     if not c.phone:
         t = _w('issue1', '6130ee')
         out.append(RENDER['text'](dict(t, _geo=f'left:calc({ol});top:calc({ft} - 92px);width:{t["w"]}px;height:{t["h"]}px'), c))
@@ -827,12 +846,9 @@ def flower_menu(uri, c):
             f'<ul class="fm-list" id="fm-list">{items}</ul></nav>')
 
 
-def signup_form(c):
-    w = merged(_w('signup', '07ee5a'), c.phone)
-    vh = 'var(--vhm,640)' if c.phone else 'var(--vhd,800)'
-    inner = RENDER['iframe'](dict(w, _geo=f"position:relative;left:0;top:0;width:{w['w']:.0f}px;height:{w['h']:.0f}px"), c)
-    inner = inner.replace('class="w w-code"', 'class="w w-code autoh"', 1)
-    return [f'<div class="centre-box" style="height:calc({vh} * 1px)">{inner}</div>'], f'calc({vh} * 1px)'
+def signup_form():
+    """The sign-up form, once, centred in the window (sized by --zd on desktop, --zm on phones)."""
+    return f'<div class="signup-centre"><div class="signup-form" style="width:{SIGNUP_W}px">{SIGNUP_CODE}</div></div>'
 
 
 def build_page(pg):
@@ -848,8 +864,7 @@ def build_page(pg):
         extra, dh = issue1_frame(widgets, d); dflow += extra
         extra, mh = issue1_frame(widgets, m); mflow += extra
     if uri == 'signup':
-        extra, dh = signup_form(d); dflow += extra
-        extra, mh = signup_form(m); mflow += extra
+        dh, mh = 'calc(var(--vhd,800) * 1px)', 'calc(var(--vhm,640) * 1px)'
     if uri == 'about':
         dflow += about_flow(widgets, d); mflow += about_flow(widgets, m)
         dh, mh = 'auto', 'auto'
@@ -857,6 +872,7 @@ def build_page(pg):
            f"@media (max-width:767px){{body{{background:{background(widgets, True)}}}}}"
            f".pg-d{{height:{dh}}}.pg-m{{height:{mh}}}" + ''.join(d.css) + ''.join(m.css))
     menu = flower_menu(uri, d) if uri != 'home' else ''
+    menu += signup_form() if uri == 'signup' else ''
     body = menu + (f'<main class="pg pg-d">{"".join(dflow)}</main><div class="fx fx-d">{"".join(dfix)}</div>'
             f'<div class="pg pg-m">{"".join(mflow)}</div><div class="fx fx-m">{"".join(mfix)}</div>')
     title = SITE if uri == 'home' else f"{pg.get('title') or uri} — {SITE}"

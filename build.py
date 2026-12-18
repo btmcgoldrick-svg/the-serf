@@ -236,6 +236,18 @@ for _ph in (False, True):
 _w('signup', '07ee5a')['_skip_d'] = True
 _w('signup', '07ee5a')['_skip_m'] = True
 
+# Homepage, phone: the masthead moves up under the notice band; flowers on the left half hold the left
+# edge of the screen and flowers on the right half (with their labels) hold the right edge; Wilde meets
+# the right edge too, resting on the pink footer.
+PHONE_MAST = {'24828a', '4e0910', '37a6de'}
+PHONE_MAST_LIFT = 70
+for _t in PHONE_MAST:
+    _w('home', _t)['viewport_phone_portrait']['y'] -= PHONE_MAST_LIFT
+_pw = _w('home', 'e4c5d6')['viewport_phone_portrait']           # Wilde (phone)
+_foot = _w('home', 'a3123d')['viewport_phone_portrait']
+_pw['x'] = 320 - _pw['w']
+_pw['y'] = round(_foot['y'] + 4 - _pw['w'] * 610 / 409, 1)       # picture is 409 x 610, drawn at full width
+
 
 def esc(s):
     return html.escape(s or '', quote=True)
@@ -623,6 +635,8 @@ def spread(c, w):
         k = w['_k']
     elif c.uri == 'home' and not c.phone:
         k = 0.5 if tail in HOME_CENTRE else 1 if tail in HOME_EDGE_RIGHT else 0
+    elif c.uri == 'home' and c.phone:
+        k = 0.5 if tail in PHONE_MAST else 1 if (tail == 'e4c5d6' or w['x'] + w['w'] / 2 >= 160) else 0
     else:
         k = 0.5
     left = f"calc({w['x']}px + {var} * {k})" if k else f"{w['x']}px"

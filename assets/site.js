@@ -17,6 +17,7 @@
     /* Issue 1's framed viewer: desktop shrinks to fit the window height, phone spans the width */
     var vhd = h / zd;
     root.style.setProperty('--vhd', vhd);
+    root.style.setProperty('--vhm', h / zm);
     root.style.setProperty('--fsd', Math.min(1, Math.max(0.45, (vhd - 250) / FRAME_H)));
     root.style.setProperty('--fsm', (w / zm - 12) / FRAME_W);
     tick();
@@ -80,6 +81,28 @@
       if (op !== null) o.el.style.opacity = op;
     });
   }
+  /* Embeds that should take their content's height (the sign-up form), so they centre truly */
+  document.querySelectorAll('.autoh iframe').forEach(function (f) {
+    var box = f.parentNode;
+    function fit() {
+      try {
+        var d = f.contentDocument, b = d && d.body;
+        if (!b) return;
+        var hgt = 0;                          /* bottom of the lowest visible element in the frame */
+        Array.prototype.forEach.call(b.querySelectorAll('*'), function (el) {
+          var r = el.getBoundingClientRect();
+          if (r.height && r.width) hgt = Math.max(hgt, r.bottom);
+        });
+        hgt = Math.ceil(hgt);
+        if (hgt > 40) box.style.height = hgt + 'px';
+      } catch (e) {}
+    }
+    f.addEventListener('load', function () {
+      fit();
+      try { new ResizeObserver(fit).observe(f.contentDocument.body); } catch (e) { setInterval(fit, 800); }
+    });
+  });
+
   /* Flower menu */
   var fm = document.querySelector('.fmenu');
   if (fm) {
